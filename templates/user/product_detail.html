@@ -50,7 +50,7 @@
 
             <hr>
             {% if user.is_authenticated %}
-            <form method="post" action="/cart/add/" class="row g-2 align-items-end">
+            <form method="post" action="{% url 'cart_add' product.id %}" class="row g-2 align-items-end">
                 {% csrf_token %}
                 <input type="hidden" name="product_id" value="{{ product.id }}">
                 <div class="col-auto">

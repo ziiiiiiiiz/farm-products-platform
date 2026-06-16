@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}订单 #{{ order.id }} - 农产品平台{% endblock %}
+{% block content %}
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4><i class="bi bi-receipt"></i> 订单详情</h4>
+        <a href="{% url 'order_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回订单列表
+        </a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>订单号：</strong>#{{ order.id }}</p>
+                    <p><strong>下单时间：</strong>{{ order.created_at|date:"Y-m-d H:i" }}</p>
+                    {% if order.paid_at %}
+                    <p><strong>支付时间：</strong>{{ order.paid_at|date:"Y-m-d H:i" }}</p>
+                    {% endif %}
+                    {% if order.shipped_at %}
+                    <p><strong>发货时间：</strong>{{ order.shipped_at|date:"Y-m-d H:i" }}</p>
+                    {% endif %}
+                    {% if order.completed_at %}
+                    <p><strong>完成时间：</strong>{{ order.completed_at|date:"Y-m-d H:i" }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>
+                        <strong>订单状态：</strong>
+                        {% if order.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">待支付</span>
+                        {% elif order.status == 'paid' %}
+                        <span class="badge bg-info">已支付</span>
+                        {% elif order.status == 'shipping' %}
+                        <span class="badge bg-primary">待发货</span>
+                        {% elif order.status == 'shipped' %}
+                        <span class="badge bg-secondary">已发货</span>
+                        {% elif order.status == 'completed' %}
+                        <span class="badge bg-success">已完成</span>
+                        {% elif order.status == 'cancelled' %}
+                        <span class="badge bg-danger">已取消</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品明细 -->
+    <div class="card mb-3">
+        <div class="card-header bg-light fw-bold">商品明细</div>
+        <div class="card-body p-0">
+            <table class="table table-borderless mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>产品</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>&yen;{{ item.unit_price }}</td>
+                        <td>x{{ item.quantity }}</td>
+                        <td>&yen;{{ item.subtotal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 总金额 + 收货地址 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>收货地址：</strong>{{ order.address }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="fs-5">订单总金额：</span>
+                    <span class="text-danger fw-bold" style="font-size:1.8rem;">&yen;{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
