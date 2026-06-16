@@ -24,4 +24,5 @@ urlpatterns = [
     path('accounts/', include('apps.users.urls')),
     path('', include('apps.products.urls')),
     path('', include('apps.orders.urls')),
+    path('', include('apps.prices.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

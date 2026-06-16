@@ -1,0 +1,59 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}价格管理{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-graph-up"></i> 价格管理</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#priceModal">
+        <i class="bi bi-plus-lg"></i> 录入价格
+    </button>
+</div>
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="row g-2">
+        <div class="col-md-4">
+            <select name="product" class="form-select">
+                <option value="">全部农产品</option>
+                {% for p in products %}
+                <option value="{{ p.id }}" {% if selected_product == p.id %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-success">筛选</button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body">
+    <table class="table table-hover">
+        <thead><tr><th>ID</th><th>农产品</th><th>日期</th><th>市场价</th><th>批发价</th><th>零售价</th><th>操作</th></tr></thead>
+        <tbody>
+            {% for p in prices %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.product.name }}</td>
+                <td>{{ p.record_date|date:"Y-m-d" }}</td>
+                <td>¥{{ p.market_price|default:'-' }}</td>
+                <td>¥{{ p.wholesale_price|default:'-' }}</td>
+                <td>¥{{ p.retail_price|default:'-' }}</td>
+                <td><a href="{% url 'price_delete' p.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除？')">删除</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+
+<div class="modal fade" id="priceModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" action="{% url 'price_create' %}">
+            {% csrf_token %}
+            <div class="modal-header"><h5 class="modal-title">录入价格数据</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">农产品</label><select name="product" class="form-select">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+                <div class="mb-3"><label class="form-label">记录日期</label><input type="date" name="record_date" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">市场价格（元）</label><input type="number" step="0.01" name="market_price" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">批发价格（元）</label><input type="number" step="0.01" name="wholesale_price" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">零售价格（元）</label><input type="number" step="0.01" name="retail_price" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">备注</label><textarea name="remark" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-success">保存</button></div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}
