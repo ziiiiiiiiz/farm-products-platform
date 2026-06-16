@@ -1,0 +1,123 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}产地管理{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-geo-alt"></i> 产地管理</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#originModal" onclick="resetModal()">
+        <i class="bi bi-plus-lg"></i> 新增产地
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="搜索省份/城市/地区..." value="{{ q }}">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-success"><i class="bi bi-search"></i> 搜索</button>
+                <a href="{% url 'admin_origins' %}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>ID</th><th>省份</th><th>城市</th><th>地区名称</th><th>特色农产品</th><th>创建时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for o in origins %}
+                <tr>
+                    <td>{{ o.id }}</td>
+                    <td>{{ o.province }}</td>
+                    <td>{{ o.city }}</td>
+                    <td>{{ o.district }}</td>
+                    <td>{{ o.specialty|default:'-'|truncatechars:20 }}</td>
+                    <td>{{ o.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1"
+                                onclick="editOrigin({{ o.id }}, '{{ o.province|escapejs }}', '{{ o.city|escapejs }}', '{{ o.district|escapejs }}', '{{ o.specialty|escapejs }}', '{{ o.description|escapejs }}')">
+                            <i class="bi bi-pencil"></i> 编辑</button>
+                        <a href="{% url 'origin_delete' o.id %}" class="btn btn-sm btn-outline-danger delete-confirm">
+                            <i class="bi bi-trash"></i> 删除</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">暂无产地数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="originModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="originForm" method="post" action="{% url 'origin_create' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="originModalLabel">新增产地</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">省份</label>
+                            <input type="text" name="province" id="modalProvince" class="form-control" required maxlength="30">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">城市</label>
+                            <input type="text" name="city" id="modalCity" class="form-control" required maxlength="30">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">地区名称</label>
+                            <input type="text" name="district" id="modalDistrict" class="form-control" required maxlength="50">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">特色农产品</label>
+                        <input type="text" name="specialty" id="modalSpecialty" class="form-control" maxlength="200">
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">产地介绍</label>
+                        <textarea name="description" id="modalDesc" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function resetModal() {
+    document.getElementById('originModalLabel').textContent = '新增产地';
+    document.getElementById('originForm').action = '{% url "origin_create" %}';
+    document.getElementById('modalProvince').value = '';
+    document.getElementById('modalCity').value = '';
+    document.getElementById('modalDistrict').value = '';
+    document.getElementById('modalSpecialty').value = '';
+    document.getElementById('modalDesc').value = '';
+}
+function editOrigin(id, province, city, district, specialty, desc) {
+    document.getElementById('originModalLabel').textContent = '编辑产地';
+    document.getElementById('originForm').action = '/admin/origins/' + id + '/edit/';
+    document.getElementById('modalProvince').value = province;
+    document.getElementById('modalCity').value = city;
+    document.getElementById('modalDistrict').value = district;
+    document.getElementById('modalSpecialty').value = specialty;
+    document.getElementById('modalDesc').value = desc;
+    var modal = new bootstrap.Modal(document.getElementById('originModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

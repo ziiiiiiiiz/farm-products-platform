@@ -1,0 +1,113 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}分类管理{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-tags"></i> 分类管理</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="resetModal()">
+        <i class="bi bi-plus-lg"></i> 新增分类
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="搜索分类名称..." value="{{ q }}">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-success"><i class="bi bi-search"></i> 搜索</button>
+                <a href="{% url 'admin_categories' %}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>ID</th><th>分类名称</th><th>描述</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td>{{ cat.id }}</td>
+                    <td>{{ cat.name }}</td>
+                    <td>{{ cat.description|default:'-'|truncatechars:30 }}</td>
+                    <td><span class="badge {% if cat.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">{{ cat.get_status_display }}</span></td>
+                    <td>{{ cat.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1"
+                                onclick="editCategory({{ cat.id }}, '{{ cat.name|escapejs }}', '{{ cat.description|escapejs }}', '{{ cat.status }}')">
+                            <i class="bi bi-pencil"></i> 编辑</button>
+                        <a href="{% url 'category_toggle' cat.id %}" class="btn btn-sm btn-outline-warning me-1">
+                            {{ cat.status|yesno:'停用,启用' }}</a>
+                        <a href="{% url 'category_delete' cat.id %}" class="btn btn-sm btn-outline-danger delete-confirm">
+                            <i class="bi bi-trash"></i> 删除</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">暂无分类数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="categoryForm" method="post" action="{% url 'category_create' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalLabel">新增分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">分类名称</label>
+                        <input type="text" name="name" id="modalName" class="form-control" required maxlength="50">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">分类描述</label>
+                        <textarea name="description" id="modalDesc" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <select name="status" id="modalStatus" class="form-select">
+                            <option value="active">启用</option>
+                            <option value="disabled">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function resetModal() {
+    document.getElementById('categoryModalLabel').textContent = '新增分类';
+    document.getElementById('categoryForm').action = '{% url "category_create" %}';
+    document.getElementById('modalName').value = '';
+    document.getElementById('modalDesc').value = '';
+    document.getElementById('modalStatus').value = 'active';
+}
+function editCategory(id, name, desc, status) {
+    document.getElementById('categoryModalLabel').textContent = '编辑分类';
+    document.getElementById('categoryForm').action = '/admin/categories/' + id + '/edit/';
+    document.getElementById('modalName').value = name;
+    document.getElementById('modalDesc').value = desc;
+    document.getElementById('modalStatus').value = status;
+    var modal = new bootstrap.Modal(document.getElementById('categoryModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

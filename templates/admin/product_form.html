@@ -1,0 +1,101 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ is_edit|yesno:'编辑农产品,新增农产品' }}{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3"><i class="bi bi-box-seam"></i> {{ is_edit|yesno:'编辑农产品,新增农产品' }}</h4>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.category.label }}</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.origin.label }}</label>
+                            {{ form.origin }}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.retail_price.label }}</label>
+                            {{ form.retail_price }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.stock.label }}</label>
+                            {{ form.stock }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.unit.label }}</label>
+                            {{ form.unit }}
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">{{ form.image.label }}</label>
+                        {{ form.image }}
+                    </div>
+                    <div class="form-check mt-3">
+                        {{ form.is_listed }}
+                        <label class="form-check-label" for="{{ form.is_listed.id_for_label }}">{{ form.is_listed.label }}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">图片预览</div>
+                <div class="card-body text-center">
+                    <img id="imagePreview"
+                         src="{% if is_edit and product.image %}{{ product.image.url }}{% endif %}"
+                         alt="预览"
+                         style="max-width:100%;max-height:350px;object-fit:contain;border-radius:8px;"
+                         class="{% if not is_edit or not product.image %}d-none{% endif %}">
+                    <div id="noImage" class="text-muted py-5 {% if is_edit and product.image %}d-none{% endif %}">
+                        <i class="bi bi-image" style="font-size:4rem;"></i>
+                        <p>选择图片后在此预览</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> 保存</button>
+        <a href="{% url 'admin_products' %}" class="btn btn-secondary">取消</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var fileInput = document.querySelector('input[type="file"]');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    var img = document.getElementById('imagePreview');
+                    img.src = ev.target.result;
+                    img.classList.remove('d-none');
+                    document.getElementById('noImage').classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

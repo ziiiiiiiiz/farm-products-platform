@@ -1,0 +1,76 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}农产品管理{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-box-seam"></i> 农产品管理</h4>
+    <a href="{% url 'product_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-lg"></i> 新增农产品
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="搜索产品名称..." value="{{ q }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">全部分类</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-success"><i class="bi bi-search"></i> 搜索</button>
+                <a href="{% url 'admin_products' %}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>图片</th><th>名称</th><th>分类</th><th>产地</th><th>价格</th><th>库存</th><th>单位</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>
+                        {% if p.image %}
+                        <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
+                        {% else %}
+                        <div style="width:60px;height:60px;background:#e9ecef;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-image text-muted"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.category.name }}</td>
+                    <td><i class="bi bi-geo-alt-fill text-secondary"></i> {{ p.origin.province }} {{ p.origin.district }}</td>
+                    <td><strong class="text-danger">&yen;{{ p.retail_price }}</strong></td>
+                    <td>{{ p.stock }}</td>
+                    <td>{{ p.unit }}</td>
+                    <td>
+                        <span class="badge {% if p.is_listed %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ p.is_listed|yesno:'上架,下架' }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'product_edit' p.id %}" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-pencil"></i> 编辑</a>
+                        <a href="{% url 'product_toggle' p.id %}" class="btn btn-sm btn-outline-warning me-1">
+                            {{ p.is_listed|yesno:'下架,上架' }}</a>
+                        <a href="{% url 'product_delete' p.id %}" class="btn btn-sm btn-outline-danger delete-confirm">
+                            <i class="bi bi-trash"></i> 删除</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-4">暂无农产品数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
