@@ -1,0 +1,39 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}用户管理{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-people"></i> 用户管理</h4>
+    <span class="text-muted">共 {{ users.count }} 个用户</span>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>邮箱</th><th>手机号</th><th>角色</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.real_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone }}</td>
+                    <td><span class="badge {% if u.role == 'admin' %}bg-danger{% else %}bg-info{% endif %}">{{ u.get_role_display }}</span></td>
+                    <td><span class="badge {% if u.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">{{ u.get_status_display }}</span></td>
+                    <td>{{ u.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if u.role != 'admin' %}
+                            <a href="{% url 'user_toggle' u.id %}" class="btn btn-sm btn-warning"
+                               onclick="return confirm('确定{{ u.status|yesno:'禁用,启用' }}该用户？')">{{ u.status|yesno:'禁用,启用' }}</a>
+                            <a href="{% url 'user_delete' u.id %}" class="btn btn-sm btn-danger"
+                               onclick="return confirm('确定删除用户 {{ u.username }}？')">删除</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
