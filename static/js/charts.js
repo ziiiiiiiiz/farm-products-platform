@@ -120,23 +120,76 @@ async function initChinaMap() {
     const maxVal = Math.max(...data.map(d => d.value), 1);
     const chart = echarts.init(document.getElementById('chinaMap'));
     chart.setOption({
-        title: {text: '全国农产品分布', left: 'center'},
-        tooltip: {trigger: 'item', formatter: '{b}: {c} 种'},
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(13, 99, 27, 0.9)',
+            borderColor: '#0d631b',
+            textStyle: { color: '#fff', fontSize: 14 },
+            formatter: function(p) {
+                var val = p.data && p.data.value ? p.data.value + ' 种农产品' : '暂无数据';
+                return '<strong style="font-size:16px">' + p.name + '</strong><br/>' + val;
+            }
+        },
         visualMap: {
-            min: 0, max: maxVal,
-            inRange: {color: ['#e8f5e9', '#a5d6a7', '#4caf50', '#2e7d32']},
+            min: 0,
+            max: maxVal,
+            left: 20,
+            bottom: 20,
+            calculable: true,
+            orient: 'vertical',
+            itemWidth: 16,
+            itemHeight: 140,
+            textStyle: { color: '#333', fontSize: 12 },
+            inRange: {
+                color: ['#f0f9e8', '#bae8bc', '#7bcd7b', '#43a047', '#2e7d32', '#1b5e20']
+            },
             text: ['多', '少'],
         },
         series: [{
-            type: 'map', map: 'china', roam: false,
-            label: {show: true, fontSize: 8},
+            type: 'map',
+            map: 'china',
+            roam: 'scale',
+            scaleLimit: { min: 1, max: 3 },
+            zoom: 1.2,
+            top: '5%',
+            bottom: '8%',
+            itemStyle: {
+                borderColor: '#fff',
+                borderWidth: 1.5,
+                areaColor: '#f0f9e8',
+                shadowBlur: 4,
+                shadowColor: 'rgba(0,0,0,0.08)',
+            },
+            label: {
+                show: true,
+                fontSize: 9,
+                color: '#555',
+            },
+            emphasis: {
+                label: { show: true, fontSize: 14, fontWeight: 'bold', color: '#0d631b' },
+                itemStyle: {
+                    areaColor: '#c8e6c9',
+                    borderColor: '#0d631b',
+                    borderWidth: 2,
+                    shadowBlur: 20,
+                    shadowColor: 'rgba(13,99,27,0.3)',
+                }
+            },
+            select: {
+                label: { show: true, color: '#fff' },
+                itemStyle: { areaColor: '#0d631b' }
+            },
             data: data,
-            emphasis: {label: {show: true, fontSize: 14}}
         }]
     });
     chart.on('click', function(params) {
         if (params.data && params.data.value > 0) {
-            Swal.fire({title: params.name, text: '农产品数量: ' + params.data.value + ' 种', icon: 'info'});
+            Swal.fire({
+                title: '<span style="color:#0d631b">' + params.name + '</span>',
+                html: '<p style="font-size:18px">农产品数量: <strong style="color:#0d631b">' + params.data.value + ' 种</strong></p>',
+                icon: 'info',
+                confirmButtonColor: '#0d631b',
+            });
         }
     });
 }

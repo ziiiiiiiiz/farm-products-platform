@@ -1,72 +1,73 @@
 {% extends 'base.html' %}
-{% block title %}{{ product.name }} - 农产品平台{% endblock %}
+{% block title %}{{ product.name }}{% endblock %}
 {% block content %}
-<div class="container py-3">
-    <!-- 面包屑 -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}">首页</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'home' %}?category={{ product.category.id }}">{{ product.category.name }}</a></li>
-            <li class="breadcrumb-item active">{{ product.name }}</li>
-        </ol>
-    </nav>
+<div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{% url 'home' %}">首页</a>
+        <span class="material-icons">chevron_right</span>
+        <a href="{% url 'home' %}?category={{ product.category.id }}">{{ product.category.name }}</a>
+        <span class="material-icons">chevron_right</span>
+        <span>{{ product.name }}</span>
+    </div>
 
-    <div class="row g-4">
-        <!-- 产品图片 -->
-        <div class="col-md-6">
+    <div class="detail-layout">
+        <!-- Image -->
+        <div class="detail-image">
             {% if product.image %}
-            <img src="{{ product.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ product.name }}" style="width:100%;max-height:500px;object-fit:cover;">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
             {% else %}
-            <div class="bg-light d-flex align-items-center justify-content-center rounded shadow-sm" style="height:400px;">
-                <i class="bi bi-image text-muted" style="font-size:5rem;"></i>
+            <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#eaf4ec">
+                <span class="material-icons" style="font-size:100px;color:#c8dcc8">image</span>
             </div>
             {% endif %}
         </div>
 
-        <!-- 产品信息 -->
-        <div class="col-md-6">
-            <h3>{{ product.name }}</h3>
-            <p class="text-muted">
-                <i class="bi bi-geo-alt-fill"></i>
-                产地：{{ product.origin.province }} {{ product.origin.city }} {{ product.origin.district }}
-            </p>
-            <p>
-                <span class="badge bg-success">{{ product.category.name }}</span>
-                <span class="text-muted ms-2">{{ product.unit }}</span>
-            </p>
-            <hr>
-            <div class="mb-3">
-                <span class="text-danger fw-bold" style="font-size:2rem;">&yen;{{ product.retail_price }}</span>
-                <span class="text-muted ms-2">/ {{ product.unit }}</span>
+        <!-- Info -->
+        <div class="detail-info">
+            <div class="badge-row">
+                <span class="badge-cat">{{ product.category.name }}</span>
+                <span class="badge-unit">{{ product.unit }}</span>
+                {% if product.stock > 0 %}
+                <span class="badge-stock">有货</span>
+                {% else %}
+                <span class="badge-stock" style="background:#fdedec;color:#922b21">售罄</span>
+                {% endif %}
             </div>
-            <p>库存：<span class="fw-bold">{{ product.stock }} {{ product.unit }}</span></p>
-
+            <h1>{{ product.name }}</h1>
+            <div class="origin-line">
+                <span class="material-icons">location_on</span>
+                {{ product.origin.province }} · {{ product.origin.city }} · {{ product.origin.district }}
+            </div>
+            <div class="price-box">
+                <span class="price">&yen;{{ product.retail_price }}</span><span class="unit">/{{ product.unit }}</span>
+                <div class="meta">
+                    <span><span class="material-icons" style="font-size:16px">inventory_2</span> 库存 {{ product.stock }} {{ product.unit }}</span>
+                    <span><span class="material-icons" style="font-size:16px">local_shipping</span> 产地直发</span>
+                </div>
+            </div>
             {% if product.description %}
-            <div class="bg-light rounded p-3 mb-3">
-                <h6>产品描述</h6>
-                <p class="mb-0 text-muted">{{ product.description }}</p>
+            <div class="desc-box">
+                <h3>产品描述</h3>
+                <p>{{ product.description }}</p>
             </div>
             {% endif %}
 
-            <hr>
-            {% if user.is_authenticated %}
-            <form method="post" action="{% url 'cart_add' product.id %}" class="row g-2 align-items-end">
+            {% if user.is_authenticated and user.role == 'user' %}
+            <form method="post" action="{% url 'cart_add' product.id %}" style="display:flex;gap:12px;align-items:flex-end">
                 {% csrf_token %}
-                <input type="hidden" name="product_id" value="{{ product.id }}">
-                <div class="col-auto">
-                    <label class="form-label">数量</label>
-                    <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}" style="width:90px;">
+                <div>
+                    <label style="font-size:12px;color:#5b6e5b;display:block;margin-bottom:4px;font-weight:500">数量</label>
+                    <div class="qty-control">
+                        <button type="button" onclick="var n=parseInt(this.nextElementSibling.value);if(n>1)this.nextElementSibling.value=n-1">−</button>
+                        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                        <button type="button" onclick="var n=parseInt(this.previousElementSibling.value);if(n<{{ product.stock }})this.previousElementSibling.value=n+1">+</button>
+                    </div>
                 </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-lg btn-success">
-                        <i class="bi bi-cart-plus"></i> 加入购物车
-                    </button>
-                </div>
+                <button type="submit" class="btn-cart"><span class="material-icons">add_shopping_cart</span> 加入购物车</button>
             </form>
-            {% else %}
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i> 请先 <a href="{% url 'login' %}" class="alert-link">登录</a> 后购买
-            </div>
+            {% elif not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="btn-cart" style="width:100%"><span class="material-icons">login</span> 登录后购买</a>
             {% endif %}
         </div>
     </div>

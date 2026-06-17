@@ -1,7 +1,8 @@
 from django.urls import path
-from . import views
+from . import views, chat_api
 
 urlpatterns = [
+    path('api/chat/', chat_api.chat_api, name='chat_api'),
     path('admin/dashboard/', views.dashboard_view, name='admin_dashboard'),
     path('admin/dashboard/api/category-pie', views.api_category_pie, name='api_category_pie'),
     path('admin/dashboard/api/sales-ranking', views.api_sales_ranking, name='api_sales_ranking'),

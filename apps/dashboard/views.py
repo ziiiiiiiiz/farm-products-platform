@@ -9,7 +9,20 @@ from apps.prices.services import predict_price
 @login_required
 @admin_required
 def dashboard_view(request):
-    return render(request, 'admin/dashboard.html')
+    from apps.products.models import Product, Category, Origin
+    from apps.orders.models import Order
+    from django.db.models import Sum
+    total_sales = Order.objects.filter(
+        status__in=['paid', 'shipping', 'shipped', 'completed']
+    ).aggregate(total=Sum('total_amount'))['total'] or 0
+    context = {
+        'total_products': Product.objects.count(),
+        'total_orders': Order.objects.count(),
+        'total_categories': Category.objects.count(),
+        'total_origins': Origin.objects.count(),
+        'total_sales': round(float(total_sales), 2),
+    }
+    return render(request, 'admin/dashboard.html', context)
 
 
 @login_required

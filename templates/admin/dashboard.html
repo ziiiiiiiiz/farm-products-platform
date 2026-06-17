@@ -1,22 +1,40 @@
 {% extends 'admin/base_admin.html' %}
 {% block title %}数据可视化{% endblock %}
 {% block admin_content %}
+
 <h4 class="mb-3"><i class="bi bi-bar-chart-line"></i> 数据可视化看板</h4>
 
+<!-- 统计卡片 -->
 <div class="row g-3 mb-3">
-    <div class="col-md-3"><div class="stat-card"><h6 class="text-muted">总产品数</h6><h3 class="text-success" id="totalProducts">-</h3></div></div>
-    <div class="col-md-3"><div class="stat-card"><h6 class="text-muted">总订单数</h6><h3 class="text-success" id="totalOrders">-</h3></div></div>
-    <div class="col-md-3"><div class="stat-card"><h6 class="text-muted">总分类数</h6><h3 class="text-success" id="totalCategories">-</h3></div></div>
-    <div class="col-md-3"><div class="stat-card"><h6 class="text-muted">总产地数</h6><h3 class="text-success" id="totalOrigins">-</h3></div></div>
+    <div class="col-lg-2 col-md-4 col-6"><div class="stat-card"><h6 class="text-muted">总产品数</h6><h3 class="text-success">{{ total_products }}</h3></div></div>
+    <div class="col-lg-2 col-md-4 col-6"><div class="stat-card"><h6 class="text-muted">总订单数</h6><h3 class="text-success">{{ total_orders }}</h3></div></div>
+    <div class="col-lg-2 col-md-4 col-6"><div class="stat-card"><h6 class="text-muted">总分类数</h6><h3 class="text-success">{{ total_categories }}</h3></div></div>
+    <div class="col-lg-2 col-md-4 col-6"><div class="stat-card"><h6 class="text-muted">总产地数</h6><h3 class="text-success">{{ total_origins }}</h3></div></div>
+    <div class="col-lg-4 col-md-8 col-12"><div class="stat-card" style="border-left-color:#e67e22"><h6 class="text-muted">销售总额</h6><h3 style="color:#e67e22">&yen;{{ total_sales|floatformat:2 }}</h3></div></div>
 </div>
 
+<!-- 中国地图 - 独占大行 -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-globe-asia-australia"></i> 全国农产品分布</h5>
+                <span class="badge bg-success rounded-pill">中国地图热力图</span>
+            </div>
+            <div class="card-body p-0">
+                <div id="chinaMap" style="height:500px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 剩余5图表 - 2+2+1布局 -->
 <div class="row g-3">
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="categoryPie" style="height:350px;"></div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="salesRanking" style="height:350px;"></div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="priceTrend" style="height:350px;"></div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="originDistribution" style="height:350px;"></div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="monthlySales" style="height:350px;"></div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><div id="chinaMap" style="height:400px;"></div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><div id="categoryPie" style="height:350px;"></div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><div id="salesRanking" style="height:350px;"></div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><div id="priceTrend" style="height:350px;"></div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><div id="originDistribution" style="height:350px;"></div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><div id="monthlySales" style="height:350px;"></div></div></div></div>
 </div>
 {% endblock %}
 {% block extra_js %}

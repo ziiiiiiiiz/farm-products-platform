@@ -20,10 +20,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # 自定义管理路由放在 Django Admin 前面，避免被 catch-all 拦截
     path('accounts/', include('apps.users.urls')),
     path('', include('apps.products.urls')),
     path('', include('apps.orders.urls')),
     path('', include('apps.prices.urls')),
     path('', include('apps.dashboard.urls')),
+    # Django 内置 Admin 放最后
+    path('admin/', admin.site.urls),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

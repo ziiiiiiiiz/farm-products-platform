@@ -22,6 +22,9 @@ db.sqlite3
 *.swp
 *.swo
 
+# API Keys / Secrets
+.mcp.json
+
 # OS
 .DS_Store
 Thumbs.db

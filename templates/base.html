@@ -3,64 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}农产品信息管理平台{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <title>{% block title %}农产品信息管理与数据可视化平台{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #27ae60;">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">
-                <i class="bi bi-flower1"></i> 农产品平台
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    {% if user.is_authenticated %}
-                        {% if user.role == 'admin' %}
-                            <li class="nav-item"><a class="nav-link" href="{% url 'admin_index' %}">管理后台</a></li>
-                        {% endif %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}">
-                            <i class="bi bi-cart3"></i> 购物车
-                        </a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'order_list' %}">我的订单</a></li>
-                        <li class="nav-item"><span class="nav-link text-white">你好，{{ user.username }}</span></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">退出</a></li>
-                    {% else %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">登录</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">注册</a></li>
-                    {% endif %}
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a href="{% url 'home' %}" class="logo">
+            <span class="material-icons">eco</span> 农产品信息平台
+        </a>
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">首页</a></li>
+            {% if user.is_authenticated %}
+                {% if user.role == 'admin' %}
+                <li><a href="{% url 'admin_index' %}">后台管理</a></li>
+                {% endif %}
+                <li><a href="{% url 'cart' %}">购物车</a></li>
+                <li><a href="{% url 'order_list' %}">我的订单</a></li>
+            {% else %}
+                <li><a href="{% url 'cart' %}">购物车</a></li>
+            {% endif %}
+        </ul>
+        <div class="nav-actions">
+            {% if user.is_authenticated %}
+                <span class="nav-user">你好，{{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn-outline">退出</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-outline">登录</a>
+                <a href="{% url 'register' %}" class="btn-solid">注册</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="container">
+    {% for message in messages %}
+    <div class="toast-msg toast-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo logo-light"><span class="material-icons">eco</span> 农产品信息平台</div>
+                <p>&copy; 2026 农产品信息管理与数据可视化平台</p>
+                <div class="footer-social">
+                    <a href="#"><span class="material-icons">mail</span></a>
+                    <a href="#"><span class="material-icons">call</span></a>
+                    <a href="#"><span class="material-icons">public</span></a>
+                </div>
+            </div>
+            <div>
+                <h4>功能</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}">浏览产品</a></li>
+                    <li><a href="{% url 'cart' %}">购物车</a></li>
+                    <li><a href="{% url 'order_list' %}">订单管理</a></li>
                 </ul>
             </div>
-        </div>
-    </nav>
-
-    <div class="container mt-3">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <div>
+                <h4>关于</h4>
+                <ul class="footer-links">
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">服务条款</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>动态</h4>
+                <p style="font-size:14px;color:#a0b8a0;margin-bottom:12px;">关注最新农产品资讯和市场动态</p>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="邮箱地址">
+                    <button>订阅</button>
                 </div>
-            {% endfor %}
-        {% endif %}
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 农产品信息管理与数据可视化平台</span>
+            <span>品质农产品，从这里开始</span>
+        </div>
     </div>
+</footer>
 
-    <main>{% block content %}{% endblock %}</main>
+<!-- ===== AI 智能客服 ===== -->
+<div id="chat-widget">
+    <button id="chat-toggle" title="智能客服">
+        <span class="material-icons">smart_toy</span>
+    </button>
+    <div id="chat-window" style="display:none">
+        <div id="chat-header">
+            <span><span class="material-icons">eco</span> 小农客服</span>
+            <button id="chat-close"><span class="material-icons">close</span></button>
+        </div>
+        <div id="chat-messages">
+            <div class="chat-msg bot">
+                你好！我是智能客服小农 🌾<br>有什么可以帮你的吗？
+            </div>
+        </div>
+        <div id="chat-input-area">
+            <input type="text" id="chat-input" placeholder="输入你的问题..." maxlength="500">
+            <button id="chat-send"><span class="material-icons">send</span></button>
+        </div>
+    </div>
+</div>
 
-    <footer class="bg-light text-center py-3 mt-5 border-top">
-        <p class="text-muted mb-0">&copy; 2026 农产品信息管理与数据可视化平台</p>
-    </footer>
+<style>
+#chat-widget { position: fixed; bottom: 24px; right: 24px; z-index: 9999; font-family: 'Inter', sans-serif; }
+#chat-toggle { width: 56px; height: 56px; border-radius: 50%; background: #2f6f3e; color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(47,111,62,.35); display: flex; align-items: center; justify-content: center; transition: all .3s; }
+#chat-toggle:hover { transform: scale(1.1); background: #235a30; }
+#chat-toggle .material-icons { font-size: 28px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+#chat-window { position: absolute; bottom: 70px; right: 0; width: 360px; height: 480px; background: #fff; border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,.12); display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e8efe8; }
+#chat-header { background: #2f6f3e; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+#chat-header .material-icons { font-size: 20px; vertical-align: -5px; margin-right: 4px; }
+#chat-close { background: none; border: none; color: rgba(255,255,255,.8); cursor: pointer; padding: 2px; }
+#chat-close:hover { color: #fff; }
+#chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f8faf5; }
+.chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; word-break: break-word; animation: msgIn .3s ease-out; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.chat-msg.bot { background: #fff; align-self: flex-start; border: 1px solid #e8efe8; border-bottom-left-radius: 4px; }
+.chat-msg.user { background: #2f6f3e; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-msg.typing { background: #fff; border: 1px solid #e8efe8; color: #8ba08b; font-style: italic; }
+#chat-input-area { display: flex; padding: 12px; border-top: 1px solid #e8efe8; background: #fff; gap: 8px; }
+#chat-input { flex: 1; border: 1.5px solid #dce4dc; border-radius: 10px; padding: 10px 14px; font-size: 14px; outline: none; font-family: inherit; transition: border-color .3s; }
+#chat-input:focus { border-color: #2f6f3e; }
+#chat-send { background: #2f6f3e; color: #fff; border: none; border-radius: 10px; width: 42px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+#chat-send:hover { background: #235a30; }
+#chat-send .material-icons { font-size: 20px; }
+@media (max-width: 480px) { #chat-window { width: calc(100vw - 48px); right: 0; } }
+</style>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    {% load static %}
-    <script src="{% static 'js/main.js' %}"></script>
-    {% block extra_js %}{% endblock %}
+<script>
+(function(){
+    var toggle = document.getElementById('chat-toggle');
+    var windowEl = document.getElementById('chat-window');
+    var close = document.getElementById('chat-close');
+    var input = document.getElementById('chat-input');
+    var send = document.getElementById('chat-send');
+    var messages = document.getElementById('chat-messages');
+    var history = [];
+    var open = false;
+
+    function setOpen(v) {
+        open = v;
+        windowEl.style.display = v ? 'flex' : 'none';
+    }
+
+    toggle.onclick = function() { setOpen(!open); if(open) input.focus(); };
+    close.onclick = function() { setOpen(false); };
+
+    function addMsg(role, text) {
+        var div = document.createElement('div');
+        div.className = 'chat-msg ' + role;
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+        var apiRole = role === 'bot' ? 'assistant' : 'user';
+        history.push({role: apiRole, content: text});
+        if (history.length > 20) history = history.slice(-20);
+    }
+
+    function addTyping() {
+        var div = document.createElement('div');
+        div.className = 'chat-msg typing';
+        div.textContent = '小农正在思考...';
+        div.id = 'typing-msg';
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function removeTyping() {
+        var el = document.getElementById('typing-msg');
+        if (el) el.remove();
+    }
+
+    async function sendMsg() {
+        var text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        addMsg('user', text);
+        addTyping();
+
+        try {
+            var resp = await fetch('/api/chat/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text, history: history.slice(0, -1) })
+            });
+            var data = await resp.json();
+            removeTyping();
+            addMsg('bot', data.reply || '抱歉，我没听懂~');
+        } catch(e) {
+            removeTyping();
+            addMsg('bot', '网络出问题了，稍后再试~');
+        }
+    }
+
+    send.onclick = sendMsg;
+    input.onkeydown = function(e) { if (e.key === 'Enter') sendMsg(); };
+})();
+</script>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>

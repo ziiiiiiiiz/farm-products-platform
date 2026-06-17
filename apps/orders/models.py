@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -16,7 +17,7 @@ class Order(models.Model):
     total_amount = models.DecimalField('订单总金额', max_digits=10, decimal_places=2)
     status = models.CharField('订单状态', max_length=20, choices=STATUS_CHOICES, default='pending')
     address = models.TextField('收货地址', blank=True)
-    created_at = models.DateTimeField('下单时间', auto_now_add=True)
+    created_at = models.DateTimeField('下单时间', default=timezone.now)
     paid_at = models.DateTimeField('支付时间', null=True, blank=True)
     shipped_at = models.DateTimeField('发货时间', null=True, blank=True)
     completed_at = models.DateTimeField('完成时间', null=True, blank=True)

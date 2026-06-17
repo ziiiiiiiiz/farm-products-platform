@@ -1,76 +1,67 @@
 {% extends 'base.html' %}
-{% block title %}确认订单 - 农产品平台{% endblock %}
+{% block title %}确认订单{% endblock %}
 {% block content %}
-<div class="container py-3">
-    <h4 class="mb-3"><i class="bi bi-clipboard-check"></i> 确认订单</h4>
 
-    <!-- 商品清单 -->
-    <div class="card mb-3">
-        <div class="card-header bg-light fw-bold">商品清单</div>
-        <div class="card-body p-0">
-            <table class="table table-borderless mb-0 align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>产品</th>
-                        <th>单价</th>
-                        <th>数量</th>
-                        <th>小计</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in cart_items %}
-                    <tr>
-                        <td>{{ item.product.name }}</td>
-                        <td>&yen;{{ item.product.retail_price }}</td>
-                        <td>x{{ item.quantity }}</td>
-                        <td>&yen;{% widthratio item.product.retail_price 1 item.quantity %}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<div class="orders-page">
+    <div class="orders-header">
+        <a href="{% url 'cart' %}" class="cart-back-btn">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>确认订单</h1>
     </div>
 
-    <!-- 收货地址 + 总金额 + 提交 -->
+    <!-- Items -->
+    <div style="background:#fff;border-radius:16px;border:1px solid #e8efe8;overflow:hidden;margin-bottom:16px">
+        <div style="padding:16px 24px;font-family:'Manrope',sans-serif;font-weight:700;color:#1e2a1e;border-bottom:1px solid #eef2e9">
+            商品清单（{{ cart_items|length }} 件）
+        </div>
+        {% for item in cart_items %}
+        <div style="display:flex;align-items:center;gap:16px;padding:16px 24px;{% if not forloop.last %}border-bottom:1px solid #eef2e9;{% endif %}">
+            <div style="width:56px;height:56px;border-radius:10px;overflow:hidden;background:#eaf4ec;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+                {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" style="width:100%;height:100%;object-fit:cover" alt="{{ item.product.name }}">
+                {% else %}
+                <span class="material-icons" style="color:#c8dcc8">image</span>
+                {% endif %}
+            </div>
+            <div style="flex:1">
+                <div style="font-weight:600;color:#1e2a1e;font-size:14px">{{ item.product.name }}</div>
+                <div style="font-size:13px;color:#8ba08b">&yen;{{ item.product.retail_price }} x {{ item.quantity }}</div>
+            </div>
+            <div style="font-weight:700;color:#2f6f3e;font-size:16px">&yen;{% widthratio item.product.retail_price 1 item.quantity %}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Address + Submit -->
     <form method="post" action="{% url 'order_create' %}">
         {% csrf_token %}
-        <div class="card mb-3">
-            <div class="card-header bg-light fw-bold">收货地址</div>
-            <div class="card-body">
-                <textarea name="address" class="form-control" rows="3"
-                          placeholder="请输入收货地址（姓名、电话、详细地址）" required></textarea>
+        <div style="background:#fff;border-radius:16px;border:1px solid #e8efe8;padding:20px 24px;margin-bottom:16px">
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;color:#1e2a1e;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+                <span class="material-icons" style="color:#4a8c5c">location_on</span> 收货地址
             </div>
+            <textarea name="address" rows="3" placeholder="请输入收货地址（姓名、电话、详细地址）" required
+                      style="width:100%;padding:12px 16px;border:1.5px solid #dce4dc;border-radius:12px;font-size:14px;font-family:'Inter',sans-serif;color:#1e2a1e;outline:none;resize:vertical;transition:border-color .3s"
+                      onfocus="this.style.borderColor='#4a8c5c'" onblur="this.style.borderColor='#dce4dc'"></textarea>
         </div>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="fs-5">订单总金额：</span>
-                    <span class="text-danger fw-bold" style="font-size:1.8rem;">
-                        &yen;<span id="orderTotal">--</span>
-                    </span>
-                </div>
-                <!-- JS 计算实际总金额 -->
-                <script>
-                (function() {
-                    var total = 0;
-                    {% for item in cart_items %}
-                    total += {{ item.product.retail_price }} * {{ item.quantity }};
-                    {% endfor %}
-                    document.getElementById('orderTotal').textContent = '¥' + total.toFixed(2);
-                })();
-                </script>
-            </div>
+        <!-- Total -->
+        <div style="background:#fff;border-radius:16px;border:1px solid #e8efe8;padding:20px 24px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-weight:600;color:#1e2a1e;font-size:16px">订单总金额</span>
+            <span id="orderTotal" style="font-size:28px;font-weight:800;color:#2f6f3e">&yen;--</span>
+            <script>
+            (function(){
+                var t=0;
+                {% for item in cart_items %}t+={{ item.product.retail_price }}*{{ item.quantity }};{% endfor %}
+                document.getElementById('orderTotal').textContent='¥'+t.toFixed(2);
+            })();
+            </script>
         </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-success btn-lg">
-                <i class="bi bi-check-lg"></i> 提交订单
-            </button>
-            <a href="{% url 'cart' %}" class="btn btn-outline-secondary btn-lg">
-                <i class="bi bi-arrow-left"></i> 返回购物车
-            </a>
-        </div>
+        <button type="submit" class="cart-checkout-btn" style="width:100%">
+            提交订单 <span class="material-icons">check</span>
+        </button>
     </form>
 </div>
+
 {% endblock %}

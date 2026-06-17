@@ -1,8 +1,9 @@
 from django.db.models import Count, Sum
-from django.db.models.functions import TruncMonth
+from django.db.models.functions import ExtractMonth, ExtractYear
 from apps.products.models import Product, Category, Origin
 from apps.orders.models import Order, OrderItem
 from apps.prices.models import Price
+from collections import defaultdict
 
 
 def get_category_pie():
@@ -32,10 +33,17 @@ def get_origin_distribution():
 
 
 def get_monthly_sales():
-    data = Order.objects.filter(status__in=['paid', 'shipping', 'shipped', 'completed']).annotate(
-        month=TruncMonth('created_at')
-    ).values('month').annotate(total=Sum('total_amount')).order_by('month')
-    return [{'month': d['month'].strftime('%Y-%m'), 'value': float(d['total'])} for d in data]
+    orders = Order.objects.filter(
+        status__in=['paid', 'shipping', 'shipped', 'completed']
+    ).values('id', 'total_amount', 'created_at').order_by('created_at')
+
+    monthly = defaultdict(float)
+    for o in orders:
+        if o['created_at']:
+            key = o['created_at'].strftime('%Y-%m')
+            monthly[key] += float(o['total_amount'])
+
+    return [{'month': k, 'value': round(v, 2)} for k, v in sorted(monthly.items())]
 
 
 def get_china_map():

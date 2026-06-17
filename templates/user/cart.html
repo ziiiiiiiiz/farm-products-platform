@@ -1,180 +1,81 @@
 {% extends 'base.html' %}
-{% block title %}我的购物车 - 农产品平台{% endblock %}
+{% block title %}购物车{% endblock %}
 {% block content %}
-<div class="container py-3">
-    <h4 class="mb-3"><i class="bi bi-cart3"></i> 我的购物车</h4>
 
-    {% if not cart_items %}
-    <!-- 空购物车 -->
-    <div class="text-center py-5">
-        <i class="bi bi-cart-x text-muted" style="font-size:5rem;"></i>
-        <p class="text-muted mt-3 fs-5">购物车是空的</p>
-        <a href="{% url 'home' %}" class="btn btn-success mt-2">
-            <i class="bi bi-shop"></i> 去逛逛
+<div class="cart-page">
+    <!-- Header -->
+    <div class="cart-header">
+        <a href="{% url 'home' %}" class="cart-back-btn">
+            <span class="material-icons">arrow_back</span>
+        </a>
+        <h1>我的购物车</h1>
+        <span class="cart-count">{% if cart_items %}{{ cart_items|length }} 件{% endif %}</span>
+    </div>
+
+    {% if cart_items %}
+    <!-- Cart Items -->
+    <div class="cart-items">
+        {% for item in cart_items %}
+        <div class="cart-item">
+            <a href="{% url 'product_detail' item.product.id %}" class="cart-item-img">
+                {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+                {% else %}
+                <span class="material-icons" style="font-size:32px;color:#c8dcc8">image</span>
+                {% endif %}
+            </a>
+            <div class="cart-item-info">
+                <div class="cart-item-title">
+                    {{ item.product.name }}
+                    <a href="{% url 'cart_remove' item.id %}" class="cart-item-remove">
+                        <span class="material-icons">delete</span>
+                    </a>
+                </div>
+                <div class="cart-item-price">&yen;{{ item.product.retail_price }}</div>
+                <div class="cart-item-actions">
+                    <form method="post" action="{% url 'cart_update' item.id %}" class="qty-control">
+                        {% csrf_token %}
+                        <button type="button" onclick="var inp=this.nextElementSibling; var v=parseInt(inp.value); if(v>1){inp.value=v-1; inp.form.submit();}">-</button>
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="qty-value" onchange="this.form.submit()">
+                        <button type="button" onclick="var inp=this.previousElementSibling; var v=parseInt(inp.value); if(v<{{ item.product.stock }}){inp.value=v+1; inp.form.submit();}">+</button>
+                    </form>
+                    <a href="{% url 'cart_remove' item.id %}" class="cart-delete-btn">
+                        <span class="material-icons">delete_outline</span> 移除
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="cart-bottom-bar">
+        <div class="cart-bottom-row">
+            <label class="cart-select-all">
+                <input type="checkbox" id="selectAll" checked>
+                全选
+            </label>
+            <div class="cart-total">
+                <span class="cart-total-label">合计</span>
+                <span class="cart-total-price" id="cartTotal">&yen;<span id="totalAmount">{{ total|floatformat:2 }}</span></span>
+            </div>
+        </div>
+        <a href="{% url 'order_create' %}" class="cart-checkout-btn">
+            去结算 <span class="material-icons">arrow_forward</span>
         </a>
     </div>
-    {% else %}
-    <!-- 购物车有商品 -->
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th style="width:40px;">
-                        <input type="checkbox" id="selectAll" class="form-check-input" checked>
-                    </th>
-                    <th>产品信息</th>
-                    <th>单价</th>
-                    <th style="width:140px;">数量</th>
-                    <th>小计</th>
-                    <th style="width:80px;">操作</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in cart_items %}
-                <tr data-cart-id="{{ item.id }}" data-subtotal="{{ item.product.retail_price }}">
-                    <td>
-                        <input type="checkbox" class="form-check-input cart-checkbox" checked
-                               data-price="{{ item.product.retail_price }}"
-                               data-qty="{{ item.quantity }}">
-                    </td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            {% if item.product.image %}
-                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
-                                 style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
-                            {% else %}
-                            <div class="bg-light d-flex align-items-center justify-content-center"
-                                 style="width:60px;height:60px;border-radius:6px;">
-                                <i class="bi bi-image text-muted"></i>
-                            </div>
-                            {% endif %}
-                            <div>
-                                <a href="{% url 'product_detail' item.product.id %}" class="text-decoration-none fw-bold">
-                                    {{ item.product.name }}
-                                </a>
-                                <br><small class="text-muted">{{ item.product.unit }}</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="text-danger fw-bold">&yen;{{ item.product.retail_price }}</span></td>
-                    <td>
-                        <form method="post" action="{% url 'cart_update' item.id %}" class="d-flex gap-1">
-                            {% csrf_token %}
-                            <input type="number" name="quantity" class="form-control form-control-sm qty-input"
-                                   value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" style="width:70px;"
-                                   data-cart-id="{{ item.id }}" data-url="{% url 'cart_update' item.id %}">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">更新</button>
-                        </form>
-                    </td>
-                    <td>
-                        <span class="fw-bold text-danger">&yen;<span class="subtotal-display">
-                            {% widthratio item.product.retail_price 1 item.quantity %}
-                        </span></span>
-                    </td>
-                    <td>
-                        <a href="{% url 'cart_remove' item.id %}"
-                           class="btn btn-sm btn-outline-danger"
-                           onclick="return confirm('确定移除 {{ item.product.name }}？')">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
 
-    <!-- 底部操作栏 -->
-    <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
-        <div>
-            <button id="batchRemove" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-trash"></i> 删除选中
-            </button>
-        </div>
-        <div class="text-end">
-            <span class="text-muted">已选商品总计：</span>
-            <span class="text-danger fw-bold" style="font-size:1.5rem;">&yen;<span id="selectedTotal">0.00</span></span>
-            <br>
-            <a href="{% url 'order_create' %}" class="btn btn-success mt-2" id="checkoutBtn">
-                <i class="bi bi-credit-card"></i> 结算选中商品
-            </a>
-        </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="cart-empty">
+        <span class="material-icons">shopping_bag</span>
+        <h2>购物车是空的</h2>
+        <p>你还没有添加任何商品，去逛逛吧！</p>
+        <a href="{% url 'home' %}" class="cart-go-shop-btn">
+            去逛逛 <span class="material-icons">arrow_forward</span>
+        </a>
     </div>
     {% endif %}
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-(function() {
-    function calcTotal() {
-        var total = 0;
-        document.querySelectorAll('.cart-checkbox:checked').forEach(function(cb) {
-            total += parseFloat(cb.dataset.price) * parseInt(cb.dataset.qty);
-        });
-        document.getElementById('selectedTotal').textContent = total.toFixed(2);
-    }
-
-    // 全选联动
-    var selectAll = document.getElementById('selectAll');
-    if (selectAll) {
-        selectAll.addEventListener('change', function() {
-            document.querySelectorAll('.cart-checkbox').forEach(function(cb) {
-                cb.checked = selectAll.checked;
-            });
-            calcTotal();
-        });
-    }
-
-    // 单个checkbox变化
-    document.querySelectorAll('.cart-checkbox').forEach(function(cb) {
-        cb.addEventListener('change', calcTotal);
-    });
-
-    // 数量变化时更新dataset
-    document.querySelectorAll('.qty-input').forEach(function(input) {
-        input.addEventListener('change', function() {
-            var tr = this.closest('tr');
-            var cb = tr.querySelector('.cart-checkbox');
-            if (cb) {
-                cb.dataset.qty = this.value;
-            }
-            calcTotal();
-        });
-    });
-
-    // 批量删除
-    var batchBtn = document.getElementById('batchRemove');
-    if (batchBtn) {
-        batchBtn.addEventListener('click', function() {
-            var checked = document.querySelectorAll('.cart-checkbox:checked');
-            if (checked.length === 0) {
-                alert('请选择要删除的商品。');
-                return;
-            }
-            if (!confirm('确定要删除选中的 ' + checked.length + ' 件商品吗？')) return;
-            checked.forEach(function(cb) {
-                var tr = cb.closest('tr');
-                var cartId = tr.dataset.cartId;
-                window.location.href = '/cart/remove/' + cartId + '/';
-            });
-        });
-    }
-
-    // 结算按钮：无选中时提示
-    var checkoutBtn = document.getElementById('checkoutBtn');
-    if (checkoutBtn) {
-        checkoutBtn.addEventListener('click', function(e) {
-            var checked = document.querySelectorAll('.cart-checkbox:checked');
-            if (checked.length === 0) {
-                e.preventDefault();
-                alert('请至少选择一件商品进行结算。');
-            }
-        });
-    }
-
-    // 初始计算
-    calcTotal();
-})();
-</script>
 {% endblock %}

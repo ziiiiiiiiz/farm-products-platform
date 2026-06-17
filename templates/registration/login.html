@@ -1,31 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}登录{% endblock %}
 {% block content %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow">
-                <div class="card-body p-4">
-                    <h3 class="text-center mb-4" style="color: #27ae60;">
-                        <i class="bi bi-box-arrow-in-right"></i> 用户登录
-                    </h3>
-                    <form method="post" novalidate>
-                        {% csrf_token %}
-                        {% for field in form %}
-                            <div class="mb-3">
-                                <label class="form-label">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <div class="text-danger small">{{ field.errors.0 }}</div>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-                        <button type="submit" class="btn w-100" style="background-color: #27ae60; color: white;">登录</button>
-                    </form>
-                    <p class="text-center mt-3 mb-0">还没有账号？<a href="{% url 'register' %}">立即注册</a></p>
-                </div>
+<div class="container" style="display:flex;justify-content:center;align-items:center;min-height:60vh;padding:60px 0">
+    <div style="width:100%;max-width:420px;background:#fff;border-radius:20px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,.06);animation:fadeInUp .6s ease-out">
+        <h2 style="font-family:Manrope,sans-serif;font-size:28px;font-weight:800;color:#1e2a1e;text-align:center;margin-bottom:28px">
+            <span class="material-icons" style="color:#4a8c5c;font-size:32px;vertical-align:middle;margin-right:8px">login</span>用户登录
+        </h2>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div style="margin-bottom:16px">
+                <label style="font-size:14px;font-weight:600;color:#3a4a3a;display:block;margin-bottom:6px">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div style="color:#d94a4a;font-size:12px;margin-top:4px">{{ field.errors.0 }}</div>{% endif %}
             </div>
-        </div>
+            {% endfor %}
+            <button type="submit" class="btn-cart" style="width:100%">登录</button>
+        </form>
+        <p style="text-align:center;margin-top:16px;font-size:14px;color:#5b6e5b">还没有账号？<a href="{% url 'register' %}" style="color:#2f6f3e;font-weight:600">立即注册</a></p>
     </div>
 </div>
 {% endblock %}

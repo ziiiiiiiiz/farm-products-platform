@@ -1,0 +1,24 @@
+# Gunicorn systemd 服务
+# 放到 /etc/systemd/system/farm.service
+# 然后 systemctl daemon-reload && systemctl enable --now farm
+
+[Unit]
+Description=农产品平台 Gunicorn
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/farm
+ExecStart=/var/www/farm/venv/bin/gunicorn farm_products.wsgi:application \
+    --workers 2 \
+    --threads 2 \
+    --bind 127.0.0.1:8001 \
+    --max-requests 500 \
+    --access-logfile /var/log/farm-access.log \
+    --error-logfile /var/log/farm-error.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

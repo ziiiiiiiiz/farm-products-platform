@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from apps.users.decorators import admin_required
 from .models import Category, Product, Origin
 from .forms import CategoryForm, OriginForm, ProductForm
@@ -15,9 +16,30 @@ def home(request):
         products = products.filter(name__icontains=q) | products.filter(description__icontains=q)
     if category_id:
         products = products.filter(category_id=category_id)
+    products = products.distinct()
+
+    # 排序
+    sort = request.GET.get('sort', '')
+    if sort == 'price_asc':
+        products = products.order_by('retail_price')
+    elif sort == 'price_desc':
+        products = products.order_by('-retail_price')
+    elif sort == 'newest':
+        products = products.order_by('-created_at')
+
+    # 分页：每页12个（4行x3列）
+    paginator = Paginator(products, 12)
+    page = request.GET.get('page', 1)
+    try:
+        products_page = paginator.page(page)
+    except (PageNotAnInteger, EmptyPage):
+        products_page = paginator.page(1)
+
     categories = Category.objects.filter(status='active')
     return render(request, 'user/product_list.html', {
-        'products': products.distinct(), 'q': q, 'categories': categories,
+        'products': products_page,
+        'total_count': paginator.count,
+        'q': q, 'categories': categories,
         'selected_category': int(category_id) if category_id else None,
     })
 
